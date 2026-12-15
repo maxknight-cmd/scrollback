@@ -4,9 +4,14 @@ A Discord bot that acts as your server's historian.  It indexes the history
 of the channels you choose, then answers questions about it in chat:
 
 ```
-?sb what was that song someone posted in 2024?
-?sb how many times has someone said "coffee every day", and who says it most?
-?sb what happened at the beach trip last summer?
+?sb who started the pineapple pizza war, and who won?
+  ↪ replying to that answer: ?sb and who's still salty about it?
+?sb what was the great emoji ban of 2024 actually about?
+?sb how many times has someone said "trust me bro", and who's the worst offender?
+?sb when did "skill issue" become a thing here, and who says it most?
+?sb does the bot actually say gm back, or are we being ignored?
+?sb who used to be called xX_ShadowSniper_Xx?
+?sb what was the server like back in 2021?
 ```
 
 Answers are researched, not guessed: the model searches the indexed
