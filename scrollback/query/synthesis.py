@@ -741,7 +741,7 @@ def answer(guild_id: int, question: str, asker: str = "someone", allow_sensitive
 if __name__ == "__main__":
     from ..db import init_pool
 
-    ap = argparse.ArgumentParser(description="Ask the history bot a question.")
+    ap = argparse.ArgumentParser(description="Ask scrollback a question.")
     ap.add_argument("--guild", type=int, required=True)
     ap.add_argument("--db", help="database name (default: DB_NAME from .env)")
     ap.add_argument("--allow-sensitive", action="store_true")

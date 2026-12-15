@@ -1,7 +1,8 @@
 # scrollback
 
-A Discord bot that acts as your server's historian.  It indexes the history
-of the channels you choose, then answers questions about it in chat:
+Your Discord server's lore master.  It reads the history of the channels you
+choose, remembers every bit, feud and name change, and answers questions
+about it in chat:
 
 ```
 ?sb who started the pineapple pizza war, and who won?

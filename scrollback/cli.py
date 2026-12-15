@@ -1,4 +1,4 @@
-"""Interactive console for the history bot — ask questions without Discord.
+"""Interactive console for scrollback — ask questions without Discord.
 
     python -m scrollback.cli [--guild ID | --global] [--db NAME]
 
@@ -1262,7 +1262,7 @@ def _input(prompt: str) -> str:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Ask the history bot questions from the console.")
+    ap = argparse.ArgumentParser(description="Ask scrollback questions from the console.")
     ap.add_argument("--db", help="database name (default: DB_NAME from .env)")
     ap.add_argument("--guild", type=int, help="server id (skip the picker)")
     ap.add_argument("--global", dest="global_mode", action="store_true",

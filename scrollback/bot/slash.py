@@ -700,7 +700,7 @@ async def cmd_voice_off(i: discord.Interaction) -> None:
 
 # ─── Registration ────────────────────────────────────────────────────────────
 
-sb = app_commands.Group(name="sb", description="Set up and manage the history bot (admins)",
+sb = app_commands.Group(name="sb", description="Set up and manage scrollback (admins)",
                             guild_only=True, default_permissions=discord.Permissions(manage_guild=True))
 never = app_commands.Group(name="never", description="Channels that must never be indexed", parent=sb)
 voice = app_commands.Group(name="voice", description="How answers talk on this server", parent=sb)
