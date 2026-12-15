@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scrollback"
+version = "0.1.0"
+description = "A Discord server historian bot: indexes channel history and answers questions about it"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "discord.py>=2.4",
+    "psycopg2-binary>=2.9",
+    "boto3>=1.35",
+    "anthropic[bedrock]>=1.11",
+    "python-dotenv>=1.0",
+    "prompt_toolkit>=3.0.52",       # the operator console: line editing, history, / command menu
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["scrollback*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
