@@ -307,25 +307,6 @@ cached per server by content hash, so only changed text costs a Haiku call
 
 ## Data model
 
-All DDL is in [`infra/schema.sql`](../infra/schema.sql).
-
-- **messages** — raw Discord messages with all metadata (reactions, attachments, etc.).  `reply_to_id`
-  only points within the same channel; a forward is stored as the copy members saw (`forwarded`),
-  never as a link to the original, which may be in another server
-- **ingest_cursors** — snowflake-based fetch position per channel
-- **episodes** — conversation units; the primary retrieval unit.  Collapsed bot-game/spam
-  bursts are episodes with `burst_type` set; `messages.episode_id` maps each message to its episode
-- **episode_embeddings** — pgvector HNSW; keyword search uses `episodes.search_tsv` (transcript + summary)
-- **digests** — week/month overviews per channel, citing episode ids; rebuilt only when inputs change
-- **derivation_cache** — per server, Haiku topic windows and summaries by input hash (with last use), so
-  re-segmentation doesn't re-pay
-- **identities** / **identity_names** — one row per member with a permanent tag (u1, u2…);
-  every display/user name seen and when, so transcripts show the name in use at the time
-- **guild_config** — Q&A channel, last ingest, `allow_sensitive`, operator `locked`, `voice`,
-  `qa_daily_limit`, today's operator credits (`qa_extra`, `qa_extra_day`); **blocked_channels** — the
-  never list; **included_channels** — opt-in channels (`removed_at` set = removed, hidden from answers,
-  auto-wiped after 30 days)
-- **qa_usage** — one row per Discord question (member, time, status, tokens, seconds)
-- **guilds** / **channels** — current names, for the console and logs
-- **channel_profiles** — per-channel stats used to spot bot-game channels
-- **claims**, **notable_moments** — early stubs, not yet used
+The tables and how they link, with a diagram, are in
+[ARCHITECTURE.md](ARCHITECTURE.md#11-data-model); all DDL is in
+[`infra/schema.sql`](../infra/schema.sql).

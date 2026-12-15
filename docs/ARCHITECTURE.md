@@ -17,6 +17,7 @@ disagrees with the code, the code is right.
 8. [Channel lifecycle](#8-channel-lifecycle)
 9. [Long admin jobs](#9-long-admin-jobs)
 10. [Owner log](#10-owner-log)
+11. [Data model](#11-data-model)
 
 ## 1. System overview
 
@@ -463,3 +464,170 @@ member IDs.
 
 Files: `ownerlog.py`, `envfile.py`, `bot/health.py`, `bot/main.py` (`_check_servers`,
 `on_guild_join`, `on_guild_remove`), `cli.py` (`/log`).
+
+## 11. Data model
+
+One Postgres database holds every server. Each table has a `guild_id`
+column (or reaches one through its episode), and every query that can
+feed an answer filters on it, so servers never see each other's data.
+Backups and `/sb wipe` use the same per-server table list
+(`guild_data.py`).
+
+The tables fall into three groups: what was fetched from Discord, the
+search index derived from it, and settings and usage. Solid lines are
+foreign keys in the schema; dotted lines are links by Discord ID (or, for
+digests, episode ids cited in the text) that the code keeps rather than the
+schema. The boxes show only the columns that link tables or explain
+behaviour; all DDL is in [`infra/schema.sql`](../infra/schema.sql).
+
+```mermaid
+erDiagram
+    guilds ||..o{ channels : "has"
+    guilds ||..o| guild_config : "settings"
+    guilds ||..o{ identities : "members"
+    guilds ||..o{ qa_usage : "questions asked"
+    guilds ||..o{ derivation_cache : "cached Haiku results"
+    identities ||..o{ identity_names : "names over time"
+    identities ||..o{ messages : "writes"
+    channels ||..o{ messages : "contains"
+    channels ||..o| ingest_cursors : "fetch position"
+    channels ||..o| included_channels : "opt-in"
+    channels ||..o| blocked_channels : "never list"
+    channels ||..o| channel_profiles : "stats"
+    channels ||..o{ episodes : "segmented into"
+    channels ||..o{ digests : "week / month"
+    episodes |o--o{ messages : "groups"
+    episodes |o--o{ episodes : "continues"
+    episodes ||--o| episode_embeddings : "vector"
+    digests }o..o{ episodes : "cites"
+
+    guilds {
+        bigint guild_id PK
+        text name
+    }
+    channels {
+        bigint channel_id PK
+        bigint guild_id
+        text name
+    }
+    guild_config {
+        bigint guild_id PK
+        bigint qa_channel_id "the Q&A channel"
+        boolean allow_sensitive
+        boolean locked "operator lock"
+        text voice
+        int qa_daily_limit
+        boolean autosync
+    }
+    identities {
+        bigint user_id PK
+        bigint guild_id PK
+        text tag "u1, u2 ... permanent per server"
+        text display_name
+        boolean is_bot
+    }
+    identity_names {
+        bigint id PK
+        bigint user_id
+        text kind "display, username, alias"
+        text name
+        timestamptz seen_at
+    }
+    messages {
+        bigint id PK "Discord snowflake"
+        bigint channel_id
+        bigint author_id
+        bigint reply_to_id "same channel only"
+        bigint episode_id FK
+        boolean forwarded "stored as the copy members saw"
+        text content
+    }
+    ingest_cursors {
+        bigint channel_id PK
+        bigint last_message_id
+    }
+    included_channels {
+        bigint channel_id PK
+        timestamptz removed_at "set = removed, wiped later"
+    }
+    blocked_channels {
+        bigint channel_id PK
+    }
+    channel_profiles {
+        bigint channel_id PK
+        jsonb detected_patterns "e.g. bot_game"
+    }
+    episodes {
+        bigint id PK
+        bigint channel_id
+        bigint first_message_id FK
+        bigint last_message_id FK
+        bigint parent_episode_id FK
+        text burst_type "set = collapsed bot game or spam"
+        text transcript
+        text summary
+        tsvector search_tsv "keyword search"
+    }
+    episode_embeddings {
+        bigint episode_id PK, FK
+        vector embedding "pgvector, HNSW index"
+    }
+    digests {
+        bigint id PK
+        bigint channel_id
+        text period "week or month"
+        date period_start
+        text digest "cites episode ids"
+    }
+    derivation_cache {
+        bigint guild_id PK
+        text input_hash PK
+        text model_id PK
+        timestamptz last_used_at
+    }
+    qa_usage {
+        bigint id PK
+        bigint user_id
+        text status
+        int output_tokens
+    }
+```
+
+- **messages**: raw Discord messages with all metadata (reactions,
+  attachments, embeds, mentions). `reply_to_id` only points within the same
+  channel; a forward is stored as the copy members saw (`forwarded`), never
+  as a link to the original, which may be in another server.
+- **ingest_cursors**: snowflake-based fetch position per channel.
+- **episodes**: conversations, the unit search returns. Collapsed bot-game
+  or spam bursts are episodes with `burst_type` set; `messages.episode_id`
+  maps each message to its episode, and `parent_episode_id` links a
+  conversation to an older one it picked back up.
+- **episode_embeddings**: one vector per episode (pgvector, HNSW). Keyword
+  search uses `episodes.search_tsv` (transcript + summary).
+- **digests**: week and month overviews per channel, citing episode ids in
+  their text; rebuilt only when their inputs change.
+- **derivation_cache**: per server, Haiku topic windows and summaries by
+  input hash (with last use), so re-segmenting doesn't pay again.
+- **identities** and **identity_names**: one row per member with a
+  permanent tag (u1, u2…), and every display and user name seen and when,
+  so transcripts show the name in use at the time.
+- **guild_config**: Q&A channel, last ingest, `allow_sensitive`, operator
+  `locked`, `voice`, `qa_daily_limit`, today's operator credits
+  (`qa_extra`, `qa_extra_day`) and the daily sync schedule.
+- **included_channels**: opt-in channels (`removed_at` set = removed,
+  hidden from answers, wiped after 30 days). **blocked_channels**: the
+  never list.
+- **qa_usage**: one row per Discord question (member, time, status,
+  tokens, seconds; not the question text).
+- **guilds** and **channels**: current names, for the console and logs.
+- **channel_profiles**: per-channel statistics used to spot bot-game
+  channels.
+- **claims** and **notable_moments**: early stubs, not yet used, so not
+  drawn.
+
+`tests/test_docs.py` checks this section against the schema: every table
+is drawn (or described here as not yet used), and every table and column
+in the diagram exists.
+
+Files: `infra/schema.sql`, `infra/migrate.py`, `guild_data.py`
+(`GUILD_TABLES`, `delete_guild_data`).
