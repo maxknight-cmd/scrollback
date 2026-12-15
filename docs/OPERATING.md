@@ -116,7 +116,7 @@ just points to `/sb`.
 
 **Daily sync.**  The bot owner turns it on per server (console `/autosync on`;
 off by default, since it's a recurring cost: roughly $0.10–0.20 a day for a
-server with ~300 messages a day).  It runs `/sb sync` once a day at the
+server with about 300 messages a day).  It runs `/sb sync` once a day at the
 server's quietest hour, the middle of its quietest 3 hours over the last 90
 days (10:00 UTC with too little history), or at an hour the owner
 (`/autosync hour N`) or an admin (`/sb autosync`) sets.  Servers run one
@@ -199,10 +199,10 @@ admin can't wipe the data or start a full-server fetch by accident.
 Each server can have a voice note: how its chat talks, appended to the
 answer prompt within the shared rules.  It's written from the server's own
 chat on demand only (`/sb voice regenerate` in Discord, with a preview
-and [Use this]; console `/voice generate`): ~30 conversations sampled across
+and a **Use this** button; console `/voice generate`): about 30 conversations sampled across
 the indexed channels and the server's history, style statistics (message
 length, lowercase, punctuation, slang, swearing), and the server's current
-custom emoji by exact code, written by the answer model (~$0.10).  It never
+custom emoji by exact code, written by the answer model (about $0.10).  It never
 names members and describes style only.  `/sb voice show | edit | off`:
 edit opens a Discord form pre-filled with the note.  Console: `/voice`,
 `/voice load FILE`, `/voice clear`, `/voice generate`.
@@ -243,7 +243,7 @@ they're made, so a crash re-pays for one chunk at most.
 
 Indexing costs roughly $0.12–0.15 per 1,000 messages (Haiku boundaries +
 summaries + digests, Titan embeddings); fetching is free but rate-limited
-(~100k messages per 20–30 minutes).  Haiku results (topic windows,
+(about 100k messages per 20–30 minutes).  Haiku results (topic windows,
 summaries) are cached per server by content hash, so re-running a step never
 re-pays for unchanged input; embeddings are cheap enough to redo.
 

@@ -181,9 +181,9 @@ Approximate, at Bedrock list prices:
 
 - **Indexing:** about $0.12–0.15 per 1,000 messages (Haiku topic boundaries,
   summaries and digests; Titan embeddings).  Fetching is free but
-  rate-limited by Discord (~100k messages per 20–30 minutes).
+  rate-limited by Discord (about 100k messages per 20–30 minutes).
 - **Questions:** about $0.12 each with Opus 5.5.
-- **Daily sync:** roughly $0.10–0.20 a day for a server with ~300 messages a day.
+- **Daily sync:** roughly $0.10–0.20 a day for a server with about 300 messages a day.
 
 ## Privacy
 
